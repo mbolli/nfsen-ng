@@ -54,7 +54,7 @@ RUN CFLAGS="-g -O2 -Wno-error=incompatible-pointer-types" pecl install rrd \
 RUN echo 'memory_limit = 512M' > "$PHP_INI_DIR/conf.d/nfsen-ng.ini"
 
 # Install composer
-RUN curl -sS https://getcomposer.org/download/latest-stable/composer.phar -o /usr/local/bin/composer \
+RUN curl --compressed -sS https://getcomposer.org/download/latest-stable/composer.phar -o /usr/local/bin/composer \
     && chmod +x /usr/local/bin/composer
 
 # Copy entrypoint scripts

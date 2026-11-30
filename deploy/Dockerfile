@@ -72,7 +72,7 @@ COPY frontend/ frontend/
 COPY composer.json composer.lock ./
 
 # Install composer and production dependencies
-RUN curl -sS https://getcomposer.org/download/latest-stable/composer.phar -o /usr/local/bin/composer \
+RUN curl --compressed -sS https://getcomposer.org/download/latest-stable/composer.phar -o /usr/local/bin/composer \
     && chmod +x /usr/local/bin/composer \
     && composer install --no-dev --optimize-autoloader
 

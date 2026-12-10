@@ -284,7 +284,8 @@ rocket('sb-date-picker', {
 		open: bool.docs({ description: 'The calendar popover is open when present. View state: the server adding or removing the attribute opens or closes it, identical markup keeps the local state; local toggling never reflects it.' }),
 		inline: bool.docs({ description: 'Show the calendar on the page, always visible, without the text field.' }),
 		label: string.trim.docs({ description: 'Visible label, and the accessible name of the calendar.' }),
-		placeholder: string.docs({ description: 'Placeholder text (default: the locale\'s date pattern, e.g. dd.mm.yyyy, or with time dd.mm.yyyy, hh:mm).' }),
+		format: oneOf('numeric', 'medium').default('numeric').docs({ description: 'How the field shows a date: numeric in the language\'s order (27/11/2026 in en-GB), or medium with the month\'s short name (27 Nov 2026, de 27. Nov. 2026, en-US Nov 27, 2026). medium also reads month names, short or long, and the numeric form. The value stays ISO.' }),
+		placeholder: string.docs({ description: 'Placeholder text (default: the locale\'s numeric date pattern, e.g. dd.mm.yyyy, or with time dd.mm.yyyy, hh:mm, also with format="medium").' }),
 		applyLabel: string.default('Apply').docs({ description: 'With time: the text of the button that commits the calendar\'s date and time.' }),
 		chooseLabel: string.default('Choose date').docs({ description: 'Accessible name of the button that opens the calendar, and of the calendar without a label.' }),
 		previousYearLabel: string.default('Previous year').docs({ description: 'Accessible name of the calendar\'s button that goes a year back.' }),
@@ -444,18 +445,19 @@ rocket('sb-date-picker', {
 		const ends = (v: string) => points(v).map(dayOf)
 		const text = (v: string) => {
 			const ws = points(v).map(wallOf)
-			const t = props.time && times[+(step() % 60 !== 0 || ws.some((w) => sod(w) % 60))]
-			return ends(v).map((n, i) => (t ? t.format(ws[i]) : fmt.format(n * DAY))).join(' – ')
+			const t = props.time && datedTimes[+(step() % 60 !== 0 || ws.some((w) => sod(w) % 60))]
+			return ends(v).map((n, i) => (t ? t.format(ws[i]) : dated.format(n * DAY))).join(' – ')
 		}
 
 		// The language: formats, the first day of the week, the typed order and
 		// the placeholder. The typed format is the locale's numeric one
-		// (dd.mm.yyyy, mm/dd/yyyy, yyyy/mm/dd…), in its own digits.
-		let fmt: Intl.DateTimeFormat, full: Intl.DateTimeFormat, title: Intl.DateTimeFormat, num: Intl.NumberFormat, digits: string[], order: string[]
+		// (dd.mm.yyyy, mm/dd/yyyy, yyyy/mm/dd…), in its own digits; medium also
+		// reads the month names, in its own order. dated is the field's format.
+		let fmt: Intl.DateTimeFormat, dated: Intl.DateTimeFormat, datedTimes: Intl.DateTimeFormat[], full: Intl.DateTimeFormat, title: Intl.DateTimeFormat, num: Intl.NumberFormat, digits: string[], order: string[]
 		let first: number, lo: number, hi: number, off: Set<number | null>, loP: number, hiP: number
 		// With time: the formats without and with seconds, their number order (time
 		// first in vi) and the words they write (klo, г.), which typed text may contain.
-		let times: Intl.DateTimeFormat[], stamps: string[], cycle: string, ampm: string[], words: Set<string>, datePattern: string
+		let times: Intl.DateTimeFormat[], stamps: string[], mOrder: string[], mStamps: string[], months: Map<string, number>, cycle: string, ampm: string[], words: Set<string>, datePattern: string
 		const speak = () => {
 			let el: Element = host, l: HTMLElement | null
 			while (!(l = el.closest('[lang]')) && (el = (el.getRootNode() as ShadowRoot).host));
@@ -481,6 +483,22 @@ rocket('sb-date-picker', {
 			cycle = hc === 'h24' ? 'h23' : hc
 			const dt: Intl.DateTimeFormatOptions = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', ...(hc === 'h24' && { hourCycle: 'h23' as const }) }
 			times = [dtf(dt), dtf({ ...dt, second: '2-digit' })]
+			const medium = props.format === 'medium'
+			const named: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' }
+			dated = medium ? dtf(named) : fmt
+			datedTimes = medium ? [dtf({ ...dt, ...named }), dtf({ ...dt, ...named, second: '2-digit' })] : times
+			mOrder = dated.formatToParts(0).map((p) => p.type).filter((t) => t !== 'literal')
+			mStamps = datedTimes[1].formatToParts(0).map((p) => p.type).filter((t) => ['year', 'month', 'day', 'hour', 'minute', 'second'].includes(t))
+			// Month names, short and long, by their longest run of letters ("de nov." is
+			// nov); a run several months share (月, thg) names none.
+			const ms = new Map<string, Set<number>>()
+			if (medium)
+				for (const f of [{ month: 'short' }, { month: 'long' }, { day: 'numeric', month: 'short' }, { day: 'numeric', month: 'long' }].map((o) => dtf(o as Intl.DateTimeFormatOptions)))
+					for (let m = 0; m < 12; m++) {
+						const k = f.formatToParts(ymd(2026, m, 15) * DAY).find((p) => p.type === 'month')?.value.toLowerCase().match(/[\p{L}\p{M}]+/gu)?.sort((a, b) => b.length - a.length)[0]
+						if (k) (ms.get(k) ?? ms.set(k, new Set()).get(k)!).add(m)
+					}
+			months = new Map([...ms].filter(([, s]) => s.size === 1).map(([k, s]) => [k, [...s][0]]))
 			const pattern = props.time ? pat(times[+(step() % 60 !== 0)].formatToParts(0)) : datePattern
 			$$.ph = props.placeholder || (range() ? `${pattern} – ${pattern}` : pattern)
 			// 1970-01-04 (day 3) was a Sunday.
@@ -498,7 +516,7 @@ rocket('sb-date-picker', {
 			stamps = tp.map((p) => p.type).filter((t) => ['year', 'month', 'day', 'hour', 'minute', 'second'].includes(t))
 			const at = (t: string) => tp.findIndex((p) => p.type === t)
 			const after = (t: string) => (tp[at(t) + 1]?.type === 'literal' ? tp[at(t) + 1].value : ':')
-			words = new Set(tp.flatMap((p) => (p.type === 'literal' && p.value.toLowerCase().match(/\p{L}+/gu)) || []))
+			words = new Set([...tp, ...datedTimes[1].formatToParts(0)].flatMap((p) => (p.type === 'literal' && p.value.toLowerCase().match(/\p{L}+/gu)) || []))
 			let names: Intl.DisplayNames | undefined
 			try {
 				names = new Intl.DisplayNames(lang, { type: 'dateTimeField' })
@@ -546,13 +564,31 @@ rocket('sb-date-picker', {
 		const ok = (n: number) => n >= lo && n <= hi && !off.has(n)
 		const clamp = (n: number) => Math.min(Math.max(n, lo), hi)
 		const latin = (s: string) => s.replace(/\p{Nd}/gu, (c) => (digits.includes(c) ? String(digits.indexOf(c)) : c))
+		// The text with its one month name (or a unique start of one, three letters
+		// or more) as the month's number: null without a name, false with two.
+		const named = (s: string) => {
+			let hit: [number, number, number] | null = null
+			for (const r of s.matchAll(/[\p{L}\p{M}]+/gu)) {
+				const w = r[0].toLowerCase()
+				const m = months.get(w) ?? (w.length > 2 ? new Set([...months].filter(([k]) => k.startsWith(w)).map(([, m]) => m)) : null)
+				const one = typeof m === 'number' ? m : m?.size === 1 ? [...m][0] : null
+				if (one == null) continue
+				if (hit) return false
+				hit = [r.index!, r[0].length, one]
+			}
+			return hit && s.slice(0, hit[0]) + ` ${hit[2] + 1} ` + s.slice(hit[0] + hit[1])
+		}
 		// Typed text: ISO, or the numbers in the order the field shows them (with time,
 		// date first works too) and a four-digit year; see hms(). Never guess.
 		const read = (s: string) => {
 			s = latin(s)
 			let n = pt(s)
+			const m = n == null && props.format === 'medium' ? named(s) : null
+			if (m === false) return null
+			if (m) s = m
+			const [o, st] = m ? [mOrder, mStamps] : [order, stamps]
 			const g = [...s.matchAll(/\d+/g)]
-			const ways = props.time ? [stamps, [...order, 'hour', 'minute', 'second']] : [order]
+			const ways = props.time ? [st, [...o, 'hour', 'minute', 'second']] : [o]
 			if (n == null && (props.time ? [5, 6] : [3]).includes(g.length))
 				for (const way of ways) {
 					const o: Record<string, RegExpMatchArray> = {}
@@ -683,7 +719,7 @@ rocket('sb-date-picker', {
 					const [h, m, s, p] = ['h', 'm', 's', 'p'].map((f) => val(x, f))
 					const t = { h: two(h), m: two(m), s: two(s), p: ampm[p] }
 					$$['r' + i] = {
-						l: x.d == null ? datePattern : fmt.format(x.d * DAY),
+						l: x.d == null ? datePattern : dated.format(x.d * DAY),
 						n: x.d == null ? $$.label || $$.aria : full.format(x.d * DAY),
 						e: x.d == null,
 						h, m, s, p,
@@ -760,6 +796,12 @@ rocket('sb-date-picker', {
 			const [y, m] = parts(n)
 			move(addMonths(focus, (y - vy) * 12 + m - vm), true)
 		}
+		// The focused cell can be in a row the new month doesn't have.
+		const toMonthKeepingFocus = (n: number) => {
+			const had = host.shadowRoot!.activeElement?.localName === 'td'
+			toMonth(n)
+			had && cell()?.focus()
+		}
 		// The first month: month, else the value's, else today's. The focus is on
 		// the value (or today) when it is in that month.
 		const v0 = norm(props.value)
@@ -783,15 +825,15 @@ rocket('sb-date-picker', {
 				// time-zone only shape a value with time.
 				const format = has('mode', 'time') || (p.time && has('step', 'timeZone'))
 				if (format) zoneUp()
-				if (format || has('lang', 'placeholder')) speak()
+				if (format || has('lang', 'placeholder', 'format')) speak()
 				if (format || has('min', 'max', 'disabledDates')) bound()
 				if (p.disabled || p.inline) $$.open = false
 				mirror()
-				if (has('lang')) $$.invalid || ($$.text = text($$.v))
+				if (has('lang', 'format')) $$.invalid || ($$.text = text($$.v))
 				if (format) set(norm(p.value))
 				else if (has('lang', 'min', 'max', 'disabledDates', 'disabled')) paint()
 				// Redrawn only for a prop the time row shows: a redraw drops a half-typed segment.
-				if (!format && has('lang', 'label')) draw()
+				if (!format && has('lang', 'label', 'format')) draw()
 				sync()
 				opened()
 			}),
@@ -848,17 +890,14 @@ rocket('sb-date-picker', {
 				if (v || r) set(norm(props.value))
 				const o = host.hasAttribute('open')
 				if (o !== openWord) $$.open = (openWord = o) && !props.inline && !props.disabled
-				if (!heard('month') || mon(props.month) == null) return
-				const had = host.shadowRoot!.activeElement?.localName === 'td'
-				toMonth(mon(props.month)!)
-				had && cell()?.focus()
+				if (heard('month') && mon(props.month) != null) toMonthKeepingFocus(mon(props.month)!)
 			}),
 		)
 		watch.observe(host, { attributeFilter: ['value', 'open', 'month', 'rev'] })
 
 		overrideProp('value', () => peek(() => out($$.v)), (v) => peek(() => set(norm(v))))
 		overrideProp('open', () => peek(() => !!$$.open), (v) => peek(() => cal.popover && !props.disabled && cal.togglePopover(!!v)))
-		overrideProp('month', () => iso(ymd(vy, vm, 1)).slice(0, 7), (v) => peek(() => mon(v) != null && toMonth(mon(v)!)))
+		overrideProp('month', () => iso(ymd(vy, vm, 1)).slice(0, 7), (v) => peek(() => mon(v) != null && toMonthKeepingFocus(mon(v)!)))
 		const revert = () => peek(() => (set(norm(props.value)), sync()))
 		defineHostProp('revert', { value: revert })
 

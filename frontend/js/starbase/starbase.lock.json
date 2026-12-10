@@ -1,26 +1,27 @@
 {
   "repository": "https://github.com/zweiundeins/starbase.git",
-  "commit": "503bea220f1d140bd9e1858cd1c29108e3769efd",
-  "describe": "v0.11.1",
-  "catalog": "785d0feed83c",
+  "commit": "522d14470a01484b509cd68161fab5c1471944cc",
+  "describe": "v0.12.1",
+  "catalog": "b4ef3bc2809e",
   "minFormat": "min2",
   "datastar": "Datastar v1.0.5 + Rocket beta.3 (patched: patches/rocket)",
-  "datastarSha256": "dad2261a81d8e38db5d77bf274d9d2905c2ea5b0a30bd2673dc7810254e2b61e",
+  "datastarSha256": "5f98646d7d3dcce912445fd1ac38005076b9e5870ca7f06156dfe04bd2795a9a",
   "datastarPatches": {
-    "0002-Rocket-observers-hear-an-attribute-write-whose-value.patch": "sha384-V4NfoPLXR8uCdIqS8Whm8A6k6Zx2GPNjmePZH6aXywCTqpsAEH1+Utrs9oJhJ1k9"
+    "0002-Rocket-observers-hear-an-attribute-write-whose-value.patch": "sha384-V4NfoPLXR8uCdIqS8Whm8A6k6Zx2GPNjmePZH6aXywCTqpsAEH1+Utrs9oJhJ1k9",
+    "0013-Datastar-a-patch-sends-each-Rocket-host-one-scope-ev.patch": "sha384-Qm43MOEcVFeUTPHL69fbDOaTlZxpcBd5UZnapJnlC6kRx4FWEcznoONiPzHfGG5W"
   },
   "license": "sha384-NOQoztcPboJQkR9KJWoodw+NuS/EUnH50jN20qG6Al+prs+NVtshJGGK4JL5pwCL",
   "components": {
     "date-picker": {
       "tag": "sb-date-picker",
-      "version": "d4eb87bd1bd4",
+      "version": "af691c4f5f1d",
       "entry": "date-picker.js",
       "load": true,
       "files": {
-        "README.md": "sha384-LbcQzeSBuIJssjykSKMs/NipKoiMIvBRQRj4FvgpDE1Gs6n1Z3NEFdKxxeVAvaOt",
-        "date-picker.js": "sha384-it+/0wqsqcAxs1Tgaiilr0/ErSSb0pGDq6Z/MZ01cqlHmVzBdO7eIEb85vZAdh0G",
-        "date-picker.ts": "sha384-9voLbVTDVEsj2Ht8LQIVNplME9eUBuVNb4yXLg5lhfi5R06zWIlIVvOw/nTlnLEx",
-        "manifest.json": "sha384-IZDPRRoikPZ3AKRyZoFOYpT+PHSGfMQ7Ht7cSdD8HPaZBFQ+alm6/+mU7bjn3WEZ"
+        "README.md": "sha384-6coiD5HL9ehOZHfqqlPsKC/L0yAZdweXgM7QbhYFdxj/zDIOKiVJxPUXrCamjOo6",
+        "date-picker.js": "sha384-CMI+nIm4ufWZaItSw+7/AEdeOKUNebyJ0AcfLtj9OZPiTHVGD9mDzh02QSQhuuzM",
+        "date-picker.ts": "sha384-oh31uCkayEshL55LAkDK/sw9Y5WMxTFbsIOXeQHVmSzwyou5KVVj8C9wqxBg53PA",
+        "manifest.json": "sha384-g9zBnxiZ6Nokgmot0DJzsN9ZZRCMOC1KE7Xd4loB/eZqYUQSKRmIE5slL2+59C4C"
       }
     },
     "drawer": {
@@ -81,25 +82,25 @@
     },
     "select": {
       "tag": "sb-select",
-      "version": "a87c5ef796ab",
+      "version": "431a1588fe7a",
       "entry": "select.js",
       "load": true,
       "files": {
-        "README.md": "sha384-xk0C9Ta2YloNIoMWMhJ2lohV4EM3soQGdWLPrrwiuCLR8SIMDyKxuh9BFHghTFrt",
+        "README.md": "sha384-+mqowhHlm0u6U/oliSoLrcvwtRPW/7GaiLAvLYtKFdOW7MxU8YXWuiTD+m9vydAv",
         "manifest.json": "sha384-R/3bVcNPk+ANtBsVO1uwUOwnxiiHt8AJpgzX//HUMt3285g5CpW3HJAErJIrj9U4",
-        "select.js": "sha384-SN4iit56U1Kg5p+6ajgefqY5cbLz83WYZajcASEQUu4cFl+cuONBzSOPFjXWJ4NM",
-        "select.ts": "sha384-bFjy46yJm3MHluj6ZFjo7JHekdcpLTMMZRatLvcFZoQgTmMhnUKw6YGuhV6y8lEi"
+        "select.js": "sha384-xYYRt5JToAkihPPe/xv+qEu9XRRkzwj4cGJzURgoYoylvyfeLJqputjnI4/cH9+e",
+        "select.ts": "sha384-sseI68oxocQwXtG+i4Zbgdzk3Or9qybFq/w2Ll3QAiLnBjxOisPuZUg5IipBgzN1"
       }
     },
     "toast": {
       "tag": "sb-toast",
-      "version": "a85d5f73ac1a",
+      "version": "4666c88365aa",
       "entry": "toast.js",
       "load": true,
       "files": {
-        "README.md": "sha384-/qiAxdmXQdHQBX1m9kioEknqF3sY8ONzhnEoIlYRIACC9wdBSQLW9ZElSmh0kA0Z",
+        "README.md": "sha384-cCZMwxSDZgmBKjgeDDEC6hOmCQmvMDjsdATnGbIXT+2G/9meNrVnK7b1LsLDjj7l",
         "manifest.json": "sha384-+E+hB/HPDmPjZCWdHQ+RkYQ0ceCQGGLl77xuYcd72KLJBUQlbDW9J+liFdhGTbSl",
-        "toast.js": "sha384-280qLLutqdP7Q8fzwj1yWgb209T6rMy0Cv6XdxMKb9Il26FpZmBZk7y7LzbluqtI"
+        "toast.js": "sha384-rt6Byv4l99TW7yvPROeS13AosFd14V6omrvcjoU6y1PHlC11iIY622FP8NQNj51l"
       }
     },
     "virtual-scroll": {

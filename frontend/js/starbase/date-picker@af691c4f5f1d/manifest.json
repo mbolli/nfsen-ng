@@ -126,13 +126,27 @@
       }
     },
     {
+      "name": "format",
+      "attribute": "format",
+      "type": "oneOf",
+      "default": "numeric",
+      "required": false,
+      "values": [
+        "numeric",
+        "medium"
+      ],
+      "docs": {
+        "description": "How the field shows a date: numeric in the language's order (27/11/2026 in en-GB), or medium with the month's short name (27 Nov 2026, de 27. Nov. 2026, en-US Nov 27, 2026). medium also reads month names, short or long, and the numeric form. The value stays ISO."
+      }
+    },
+    {
       "name": "placeholder",
       "attribute": "placeholder",
       "type": "string",
       "default": "",
       "required": false,
       "docs": {
-        "description": "Placeholder text (default: the locale's date pattern, e.g. dd.mm.yyyy, or with time dd.mm.yyyy, hh:mm)."
+        "description": "Placeholder text (default: the locale's numeric date pattern, e.g. dd.mm.yyyy, or with time dd.mm.yyyy, hh:mm, also with format=\"medium\")."
       }
     },
     {

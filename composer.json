@@ -12,7 +12,7 @@
     "ext-rrd": "*",
     "php": "^8.4",
     "maxmind-db/reader": "^1.12",
-    "mbolli/php-via": "^0.14.3",
+    "mbolli/php-via": "^0.14.4",
     "mcp/sdk": "^0.10",
     "twig/twig": "^3.10"
   },

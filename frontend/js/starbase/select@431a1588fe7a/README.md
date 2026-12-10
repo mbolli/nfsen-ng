@@ -125,6 +125,8 @@ Until the query has `min-chars` characters, the list shows no results. With `min
   options='[{"value":"mercury","label":"Mercury","description":"0.39 AU"},{"value":"venus","label":"Venus","description":"0.72 AU"},{"value":"earth","label":"Earth","description":"1 AU"},{"value":"mars","label":"Mars","description":"1.52 AU"},{"value":"jupiter","label":"Jupiter","description":"5.2 AU"},{"value":"saturn","label":"Saturn","description":"9.5 AU"},{"value":"pluto","label":"Pluto","description":"No longer a planet","disabled":true}]'></sb-select>
 ```
 
+When the list of a single select with a value opens, the field keeps showing the chosen label, selected, so the value doesn't seem gone. Typing replaces it and filters the list, and until then the list shows every option. The same goes for `remote`.
+
 ### Several values
 
 With `multiple`, the value is an array. Keep it in a signal with `sb-change`: `data-bind` treats array signals as checkbox groups, which is a different thing.

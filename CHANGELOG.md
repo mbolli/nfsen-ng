@@ -10,13 +10,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Addresses after NAT in the Flows list** ([#186](https://github.com/mbolli/nfsen-ng/issues/186), requested by [@hawk128](https://github.com/hawk128)). Where the exporter sends NAT translations (NSEL), Source IP and Destination IP show the translated address in brackets, *100.79.133.123 (10.7.123.8)*, both opening IP info. The XLATE columns stay for sorting and the raw export, and are empty where nothing was translated. **With NAT addresses** in the aggregation options of Flows and of Top Talkers' Flow Records keeps each aggregated address apart by its address after NAT (nfdump's `xsrcip` and `xdstip`), so the totals say who is behind a translation.
 - **InternetData among the IP info services** ([#188](https://github.com/mbolli/nfsen-ng/pull/188), by [@UmanShahzad](https://github.com/UmanShahzad)). Its nested answer shows as flat rows with the country flag, AS number, network and organisation. For every service, IP info now folds true `is_*` flags into one *Flags* row, shows an abuse email as *Abuse contact*, and skips the repeated hostname and empty values.
 
+### Changed
+
+- A notification's status light has a shape per status (a check, a dot, an exclamation mark, a cross), so the status no longer depends on colour alone.
+
 ### Security
 
 - **PHP 8.4.28 in the Docker images** ([#189](https://github.com/mbolli/nfsen-ng/issues/189), reported by [@fitchtravis](https://github.com/fitchtravis)). The images build on `php:8.4-cli`, which an image only picks up when it is built, so `1.0.0-beta.7` kept PHP 8.4.27; its image was rebuilt on 8.4.28, which fixes CVE-2026-129496 among others. The build always pulls the newest base image.
+- Twig 3.31.1. It fixes nine advisories: eight in Twig's sandbox, which nfsen-ng doesn't use, and a missing autoescape for a variable named like a macro import alias of another scope (CVE-2026-133771).
 
 ### Internal
 
-- Dependencies updated: php-via 0.14.3 with Datastar 1.0.5, the Starbase components from v0.11.1 (the release built for that engine), mcp/sdk 0.10, PHPStan 2.3.7, Pest 5.3.7, Rector 2.8.5, Biome 2.6.8 and the rest of the lock.
+- Dependencies updated: php-via 0.14.4 with Datastar 1.0.5, the Starbase components from v0.12.1 (the release built for that engine, which re-scopes a component once per patch instead of once per patched element), mcp/sdk 0.10, PHPStan 2.3.7, Pest 5.3.7, Rector 2.8.5, Biome 2.6.8 and the rest of the lock.
 
 ## [1.0.0-beta.7] - 2026-10-24
 

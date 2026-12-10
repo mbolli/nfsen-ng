@@ -250,12 +250,13 @@ rocket('sb-select', {
 		$$.base = 0 // $$.acts.length: the row index of the first option
 		$$.note = ''
 		$$.pending = false // remote: typed, waiting for the debounce
+		$$.keep = false // single, open: the field still shows the chosen label, selected, until the user types
 
 		// What the input shows: the query while typing, else (single) the label.
 		// Never read a missing index of a signal array: that creates it ("" at [0]
 		// of an empty list). And signals are gone while the element is detached.
 		// (Computed lazily: $$.chips comes from the refresh() below.)
-		$$.text = () => ($$.typing && ($$.open || $$.multiple) ? $$.query : $$.multiple || !$$.chips?.length ? '' : $$.chips[0].label)
+		$$.text = () => ($$.typing && ($$.open || $$.multiple) && !$$.keep ? $$.query : $$.multiple || !$$.chips?.length ? '' : $$.chips[0].label)
 		type Row = { id: string; value?: string; label: string; disabled: boolean; act?: string }
 		// The highlighted row: an action or an option.
 		const at = (): Row | undefined => {
@@ -388,6 +389,12 @@ rocket('sb-select', {
 				} else p!.hidePopover()
 			} catch {}
 			if (!open && !props.multiple) $$.query = ''
+			$$.keep = open && !props.multiple && $$.typing && $$.selected.length > 0
+			if ($$.keep)
+				requestAnimationFrame(() => {
+					const i = $<HTMLInputElement>('input')
+					if ($$.keep && i && host.shadowRoot?.activeElement === i) i.select()
+				})
 			if (open) ($$.active = $$.view.length ? $$.base + Math.max(0, $$.view.findIndex((o: { selected: boolean }) => o.selected)) : -1), search(), show()
 			refresh()
 		}
@@ -454,6 +461,7 @@ rocket('sb-select', {
 			}
 			$$.query = i.value
 			setOpen(true)
+			$$.keep = false
 			search() // before refresh: the note says "Searching…" during the pause
 			refresh()
 			$$.active = $$.view.length ? $$.base : -1 // the first match, after setOpen's selected one

@@ -23,6 +23,7 @@ A text field for a date, with a button that opens a calendar. The field shows th
 - **`min`, `max`, `disabled-dates`:** days that can't be picked, e.g. booked ones. The server sends them, also one month at a time.
 - **`month` and `open`:** view state the server may set. The calendar reports the user paging months with `sb-month`.
 - **`time` and `step`:** a time of day with the date. A row of time fields below the days edits the time, and Apply commits the date and the time together. `step` is the granularity in seconds, as on `<input type="datetime-local">`.
+- **`format="medium"`:** show the date with the month's short name (`27 Nov 2026`) instead of the numeric form (`27/11/2026`).
 - **`time-zone`:** with `time`, an IANA zone (`Europe/Zurich`) or `local` for the viewer's zone. The picker shows and reads the wall clock there, and the value is an instant with the zone's offset.
 
 The value is an ISO date (`2026-09-29`) in and out, whatever the language, with `time` a local date-time (`2026-09-29T14:30`), and with `time-zone` an RFC 3339 instant with its offset (`2026-09-29T14:30+02:00`). The live value is the `value` property, so `data-bind` works.
@@ -163,9 +164,23 @@ Month and weekday names come from the browser's `Intl`, in the element's `lang` 
 </div>
 ```
 
+### Month names
+
+`format="medium"` shows the date with the month's short name, in the element's language: `27 Nov 2026` in British English, `27. Nov. 2026` in German, `Nov 27, 2026` in US English. A range shows both ends that way (`27 Nov 2026 – 3 Dec 2026`), and with `time` the date part is medium and the time stays as it was (`27 Nov 2026, 14:30`). The time row's date follows it too. The default, `numeric`, shows the language's numeric form (`27/11/2026`). Only the text changes: the value stays ISO, and the calendar, its names and the events are the same.
+
+```html preview
+<div style="display: grid; gap: 12px">
+  <sb-date-picker format="medium" lang="en-GB" label="Due" value="2026-11-27"></sb-date-picker>
+  <sb-date-picker format="medium" lang="de" label="Fällig" value="2026-11-27"></sb-date-picker>
+  <sb-date-picker format="medium" mode="range" lang="en-US" label="Trip" value='{"start":"2026-11-27","end":"2026-12-03"}'></sb-date-picker>
+</div>
+```
+
+The field then reads what it shows, and more: the month's short or long name in the element's language, in any case and with or without the language's dots and commas (`27 Nov 2026`, `27 november 2026`, `27. Nov. 2026` in German), the first three letters or more of a name when they fit only one month (`2 Sep 2026`), and the numeric form as before (`27/11/2026`). The day, month and year go in the order the field shows them. The placeholder stays the numeric pattern (`dd/mm/yyyy`): a sample date would read like a value, and the numeric form is accepted too. Set `placeholder` for another hint.
+
 ### Typing
 
-The field takes a date in the language's numeric format (`14.10.2026` in German, `10/14/2026` in US English, `2026/10/14` in Japanese, in the language's own digits) or in ISO (`2026-10-14`), with a four-digit year. The placeholder shows the pattern, e.g. `dd.mm.yyyy`. With `mode="range"`, type both dates with a dash between them (`14.10.2026 - 18.10.2026`).
+The field takes a date in the language's numeric format (`14.10.2026` in German, `10/14/2026` in US English, `2026/10/14` in Japanese, in the language's own digits) or in ISO (`2026-10-14`), with a four-digit year. The placeholder shows the pattern, e.g. `dd.mm.yyyy`. With `mode="range"`, type both dates with a dash between them (`14.10.2026 - 18.10.2026`). With `format="medium"` it also reads month names (see [Month names](#month-names)).
 
 The date is read when the field is committed (Enter, or leaving it). Text that isn't a date, or is a date that can't be picked, stays in the field, marked invalid, and nothing is sent: the picker never guesses. `error` sets the message shown below the field. An empty field clears the value.
 
@@ -209,8 +224,8 @@ Every text it shows or reads out is a prop with an English default, so a page in
 
 - `choose-label`: "Choose date", the calendar button, and the calendar without a `label`.
 - `previous-year-label`, `previous-month-label`, `next-month-label`, `next-year-label`: "Previous year", "Previous month", "Next month", "Next year".
-- `apply-label`: "Apply" (with time); `error`, `placeholder`: no defaults (the placeholder is the locale's date pattern).
-- Month and weekday names, the first day of the week, the typed format and the time fields' names come from `Intl` in the element's language: the nearest `lang` attribute (inside another component, the page's), else the browser's (or `lang` on the element).
+- `apply-label`: "Apply" (with time); `error`, `placeholder`: no defaults (the placeholder is the locale's numeric date pattern, also with `format="medium"`).
+- Month and weekday names, the first day of the week, the shown and typed format (with `format="medium"` the month names it reads too) and the time fields' names come from `Intl` in the element's language: the nearest `lang` attribute (inside another component, the page's), else the browser's (or `lang` on the element).
 
 ## Styling
 
@@ -243,7 +258,7 @@ It follows the ARIA date picker dialog pattern:
   - Enter or Space picks the day; a day that can't be picked is skipped by picking, but can still be focused and read.
   - Escape closes the calendar, also from the field, and puts the focus back on the button (inline, it drops a half-picked range). In a drawer, a modal or a popover, the first Escape closes only the calendar. Tab moves between the paging buttons and the grid, and stays in the calendar while it is open.
 - **Opening:** the focus goes to the picked day, else to today. Without `time`, picking a date closes the calendar and returns the focus to the button.
-- **The time row (with `time`):** each line is a group named by its date's full format (by the label while no day is picked), with the date in the numeric format in front of it. Its fields (hour, minute, second when shown, and the day period in 12-hour languages) are text fields with the `spinbutton` role, named in the page's language (`Stunde` in German) and carrying their value, its text and the range. The numeric ones open a number keyboard on phones.
+- **The time row (with `time`):** each line is a group named by its date's full format (by the label while no day is picked), with the date in front of it, in the field's format. Its fields (hour, minute, second when shown, and the day period in 12-hour languages) are text fields with the `spinbutton` role, named in the page's language (`Stunde` in German) and carrying their value, its text and the range. The numeric ones open a number keyboard on phones.
 - **Keys in the time row:**
   - Up and Down move a field by its step, wrapping within it (23 to 00) without changing the next field; Home and End go to its first and last value (00 and 59 for the minutes, whatever the step).
   - Digits are typed as in a text field, and two of them move on to the next field, from a range's start line on to its end line.

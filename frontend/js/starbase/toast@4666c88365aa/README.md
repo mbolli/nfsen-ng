@@ -163,13 +163,13 @@ A toast's own texts, the link's or action's `label` included, come with the toas
 
 ## Styling
 
-Every part is styleable from the page: `::part(region)`, `::part(toast)`, `::part(title)`, `::part(text)`, `::part(action)` (the link or action button), `::part(close)` and `::part(bar)` (the remaining-time bar). Tones come from `--sb-info`, `--sb-ok`, `--sb-warn` and `--sb-danger`, the surface from `--sb-surface-raised`, and the stack sits at `--sb-z-toast`. Two component variables tune the geometry:
+Every part is styleable from the page: `::part(region)`, `::part(toast)`, `::part(title)`, `::part(text)`, `::part(action)` (the link or action button), `::part(close)`, `::part(bar)` (the remaining-time bar) and `::part(light)` (the status light), which is also `light-info`, `light-ok`, `light-warn` or `light-danger` by variant, so `::part(light-danger)` restyles one status alone. Tones come from `--sb-info`, `--sb-ok`, `--sb-warn` and `--sb-danger`, the surface from `--sb-surface-raised`, and the stack sits at `--sb-z-toast`. Two component variables tune the geometry:
 
 - `--sb-toast-width`: width of the stack (default `22rem`; it never exceeds the viewport).
 - `--sb-shadow-overlay`: the toasts' drop shadow, one shadow without spread, such as `0 8px 16px rgb(0 0 0 / 0.3)`, or `none`.
 - `--sb-toast-inset`: distance from the edges (default `1rem`).
 
-Corners and the status light notch with `--sb-notch`, so the 8-bit look can be turned off per theme (the light is a dot at `0`). For `prefers-reduced-motion: reduce` the entrance and exit animations are dropped, and the bar jumps down in fifths rather than slides.
+The status light has a shape per variant, so the status is not told by colour alone: a dot for `info`, a check for `ok`, an exclamation mark for `warn` and a cross for `danger`, drawn in `CanvasText` in forced colours. Corners and the light's shapes follow `--sb-notch`, so the 8-bit look can be turned off per theme (at `0` the shapes are smooth and the dot round). For `prefers-reduced-motion: reduce` the entrance and exit animations are dropped, and the bar jumps down in fifths rather than slides.
 
 ## Accessibility
 

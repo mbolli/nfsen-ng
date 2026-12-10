@@ -12,8 +12,15 @@ const peek = (fn) => {
 }
 
 // Pixel corners: notches every corner by p (a toast: 2px times --sb-notch, and
-// at 0 the border-radius takes over; the status light: 3px, a dot at 0).
-const notch = (p) => `var(--_nc, polygon(${p} 0, calc(100% - ${p}) 0, calc(100% - ${p}) ${p}, 100% ${p}, 100% calc(100% - ${p}), calc(100% - ${p}) calc(100% - ${p}), calc(100% - ${p}) 100%, ${p} 100%, ${p} calc(100% - ${p}), 0 calc(100% - ${p}), 0 ${p}, ${p} ${p}))`
+// at 0 the border-radius takes over; the info light: 2px, a dot at 0).
+const notch = (p, box = '') => `var(--_nc, polygon(${p} 0, calc(100% - ${p}) 0, calc(100% - ${p}) ${p}, 100% ${p}, 100% calc(100% - ${p}), calc(100% - ${p}) calc(100% - ${p}), calc(100% - ${p}) 100%, ${p} 100%, ${p} calc(100% - ${p}), 0 calc(100% - ${p}), 0 ${p}, ${p} ${p})${box})`
+// Status glyphs on a 14px light, one letter per coordinate in px (a = 0), loops apart by a space.
+// Each corner is two points: one at --sb-notch: 1, 1px apart along its edges (a smooth outline) at 0.
+const glyph = (s) => `polygon(${s.split(' ').flatMap((l) => {
+	const p = l.match(/../g).map((q) => [...q].map((c) => c.charCodeAt() - 97))
+	const v = p.flatMap((q, i) => [p.at(i - 1), p[(i + 1) % p.length]].map((o) => q.map((x, k) => `calc(${x}px + ${Math.sign(o[k] - x)}px * (1 - var(--_notch)))`).join(' ')))
+	return [...v, v[0]]
+})})`
 
 const LEAVE = 160 // ms the fade-out runs before the toast is taken out
 const ANNOUNCE_MAX = 200 // characters handed to the live region
@@ -117,16 +124,24 @@ const styles = /* css */ `
 .alt { animation-name: sb-toast-in2; }
 .alt .bar { animation-name: sb-toast-bar2; }
 .leaving { animation: sb-toast-out ${LEAVE}ms ease-in both; }
-/* A pixel "status light", like sb-alert's: notched by --sb-notch, a dot at 0. */
+/* A pixel "status light", like sb-alert's, shaped per status: a dot, a check, "!" and a cross. */
 .light {
-	inline-size: 12px;
-	block-size: 12px;
-	margin-block-start: 0.3em;
+	inline-size: 14px;
+	block-size: 14px;
+	margin-block-start: calc(0.3em - 1px);
 	background: var(--_tone);
-	clip-path: ${notch('calc(3px * var(--_notch))')};
-	border-radius: calc(6px * (1 - var(--_notch)));
 	box-shadow: 0 0 12px var(--_tone);
 }
+[data-variant="info"] .light {
+	box-sizing: border-box;
+	padding: 2px;
+	background-clip: content-box;
+	clip-path: ${notch('calc(2px * var(--_notch))', ' content-box')};
+	border-radius: calc(7px * (1 - var(--_notch)));
+}
+[data-variant="ok"] .light { clip-path: ${glyph('afcfchehejgjghihifkfkdmdmbobofmfmhkhkjijilglgnenelclcjaj')}; }
+[data-variant="warn"] .light { clip-path: ${glyph('fifajaji fkjkjofo')}; }
+[data-variant="danger"] .light { clip-path: ${glyph('aaeaecgcgeieickckaoaoememgkgkimimkokookokmimikgkgmemeoaoakckcieiegcgceae')}; }
 .title { display: block; color: var(--_tone); font-weight: 700; }
 .title + .text { margin-block-start: 0.15rem; }
 .text { font-size: 0.875rem; overflow-wrap: anywhere; }
@@ -186,6 +201,7 @@ const styles = /* css */ `
 @keyframes sb-toast-out { to { opacity: 0; scale: 1 0.96; } }
 @keyframes sb-toast-bar { to { scale: 0 1; } }
 @keyframes sb-toast-bar2 { to { scale: 0 1; } }
+@media (forced-colors: active) { .light { forced-color-adjust: none; background: CanvasText; } }
 @media (prefers-reduced-motion: reduce) {
 	.toast { animation: none; }
 	.bar { animation-timing-function: steps(5); }
@@ -448,7 +464,7 @@ rocket('sb-toast', {
 					data-class:leaving="r?.leaving"
 					data-style="{'--dur': r?.dur, '--bd': r?.bd, '--in': r?.enter}"
 				>
-					<span class="light" aria-hidden="true"></span>
+					<span class="light" data-attr:part="'light light-' + r?.variant" aria-hidden="true"></span>
 					<div>
 						<strong class="title" part="title" data-attr:id="'h' + k" data-show="r?.title" data-text="r?.title"></strong>
 						<div class="text" part="text" data-attr:id="'t' + k" data-text="r?.text"></div>

@@ -11,7 +11,8 @@ use OpenSwoole\Coroutine;
 
 beforeEach(function (): void {
     $this->root = sys_get_temp_dir() . '/nfsen-ng-daemon-' . bin2hex(random_bytes(6));
-    $this->today = $this->root . '/live/gw/' . date('Y/m/d');
+    $this->day = fn (int $offset): string => $this->root . '/live/gw/' . new DateTimeImmutable('now', Config::nfcapdTimezone())->modify("{$offset} day")->format('Y/m/d');
+    $this->today = ($this->day)(0);
     mkdir($this->today, 0o777, true);
     $this->settingsBefore = isset(Config::$settings) ? Config::$settings : null;
     Config::$settings = Settings::fromArray([
@@ -58,6 +59,65 @@ describe('ImportDaemon::stop()', function (): void {
         expect($daemon->isDaemonReady())->toBeFalse()
             ->and($daemon->getWatchCount())->toBe(0)
         ;
+    });
+});
+
+/** Moves the daemon's last watch refresh $seconds into the past, as if that much time had gone by. */
+function rewindWatchRefresh(ImportDaemon $daemon, int $seconds): void {
+    $last = new ReflectionProperty(ImportDaemon::class, 'lastPathUpdate');
+    $last->setValue($daemon, $last->getValue($daemon) - $seconds);
+}
+
+describe('ImportDaemon watches around midnight (#192)', function (): void {
+    test("watches today's directory within seconds once nfcapd creates it, not at the next hourly refresh", function (): void {
+        rmdir($this->today);
+        mkdir(($this->day)(-1), 0o777, true);
+        $daemon = new ImportDaemon('live');
+        $daemon->setupWatchesOnly();
+        $before = $daemon->getWatchCount();
+
+        mkdir($this->today);
+        $daemon->pollOnce(static function (): void {});
+        $tooSoon = $daemon->getWatchCount();
+        rewindWatchRefresh($daemon, ImportDaemon::MISSING_WATCH_RETRY_SECONDS);
+        $daemon->pollOnce(static function (): void {});
+
+        expect([$before, $tooSoon, $daemon->getWatchCount()])->toBe([1, 1, 2]);
+        $daemon->stop();
+    });
+
+    test("keeps the hourly refresh once today's directory is watched", function (): void {
+        $daemon = new ImportDaemon('live');
+        $daemon->setupWatchesOnly();
+
+        mkdir(($this->day)(1), 0o777, true);
+        rewindWatchRefresh($daemon, ImportDaemon::MISSING_WATCH_RETRY_SECONDS);
+        $daemon->pollOnce(static function (): void {});
+        $early = $daemon->getWatchCount();
+        rewindWatchRefresh($daemon, 3600);
+        $daemon->pollOnce(static function (): void {});
+
+        expect([$early, $daemon->getWatchCount()])->toBe([1, 2]);
+        $daemon->stop();
+    });
+
+    test('drops the watches of days before yesterday at the hourly refresh', function (): void {
+        mkdir($old = ($this->day)(-3), 0o777, true);
+        mkdir($yesterday = ($this->day)(-1), 0o777, true);
+        $daemon = new ImportDaemon('live');
+        $daemon->setupWatchesOnly();
+        new ReflectionMethod(ImportDaemon::class, 'addWatch')->invoke($daemon, $old, 'gw');
+        $before = $daemon->getWatchCount();
+
+        rewindWatchRefresh($daemon, 3600);
+        $daemon->pollOnce(static function (): void {});
+        $paths = array_keys(new ReflectionProperty(ImportDaemon::class, 'watches')->getValue($daemon));
+        sort($paths);
+
+        expect($before)->toBe(3)
+            ->and($paths)->toBe([$yesterday, $this->today])
+        ;
+        $daemon->stop();
     });
 });
 

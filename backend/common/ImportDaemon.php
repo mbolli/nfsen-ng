@@ -34,6 +34,9 @@ class ImportDaemon {
 
     public const int LOG_KEEP = 100;
 
+    /** Seconds between looks for a source's directory of today while it is not watched yet (#192). */
+    public const int MISSING_WATCH_RETRY_SECONDS = 15;
+
     /** @var array<string, int> scope → hrtime (ns) at which its last broadcast finished rendering */
     private static array $broadcastDone = [];
 
@@ -390,12 +393,14 @@ class ImportDaemon {
             }
         }
 
-        // Refresh watches for today/tomorrow every hour, or immediately when
-        // no directories are watched yet (e.g. today's dir appeared after startup).
-        if (\count($this->watches) === 0 || time() - $this->lastPathUpdate >= 3600) {
+        // Refresh the watches every hour, and every few seconds while a source's directory of
+        // today is not watched yet: nfcapd creates it with the first file after midnight (#192).
+        $since = time() - $this->lastPathUpdate;
+        if ($since >= 3600 || ($since >= self::MISSING_WATCH_RETRY_SECONDS && $this->missesToday())) {
             $this->debug->log('ImportDaemon: refreshing inotify watches', LOG_DEBUG);
             $before = $this->watches;
             $this->addCurrentPaths();
+            $this->pruneWatches();
             $this->lastPathUpdate = time();
 
             // Import any files that arrived in a newly-watched directory before
@@ -540,24 +545,51 @@ class ImportDaemon {
         $this->debug->log("ImportDaemon: watching {$path} (source: {$source})", LOG_DEBUG);
     }
 
-    /** @return array<int, array{path: string, source: string}> */
+    /**
+     * The day directories of every source for yesterday, today and tomorrow, in nfcapd's time zone.
+     * Yesterday stays watched past midnight, as nfcapd rotates its 23:55 file there at 00:00.
+     *
+     * @return array<int, array{path: string, source: string, day: int}> day is -1, 0 or 1
+     */
     private function getCurrentPaths(): array {
-        $sources = Config::$settings->sources;
-        $profilePath = Config::$settings->nfdumpProfilesData
-            . \DIRECTORY_SEPARATOR
-            . $this->profile;
+        $profilePath = Config::$settings->nfdumpProfilesData . \DIRECTORY_SEPARATOR . $this->profile;
+        $today = new \DateTimeImmutable('now', Config::nfcapdTimezone());
 
         $paths = [];
-        $now = new \DateTime();
-        $tomorrow = (clone $now)->modify('+1 day');
-
-        foreach ($sources as $source) {
+        foreach (Config::$settings->sources as $source) {
             $base = $profilePath . \DIRECTORY_SEPARATOR . $source . \DIRECTORY_SEPARATOR;
-            $paths[] = ['path' => $base . $now->format('Y/m/d'), 'source' => $source];
-            $paths[] = ['path' => $base . $tomorrow->format('Y/m/d'), 'source' => $source];
+            foreach ([-1, 0, 1] as $day) {
+                $paths[] = ['path' => $base . $today->modify("{$day} day")->format('Y/m/d'), 'source' => $source, 'day' => $day];
+            }
         }
 
         return $paths;
+    }
+
+    /** True while a source's directory of today is not watched, e.g. before nfcapd's first file after midnight. */
+    private function missesToday(): bool {
+        foreach ($this->getCurrentPaths() as ['path' => $path, 'day' => $day]) {
+            if ($day === 0 && !isset($this->watches[$path])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Removes the watches of day directories older than yesterday, so they don't pile up over a long uptime. */
+    private function pruneWatches(): void {
+        if ($this->inotify === false) {
+            return;
+        }
+        $current = array_column($this->getCurrentPaths(), 'path', 'path');
+        foreach ($this->watches as $path => $info) {
+            if (!isset($current[$path])) {
+                // Fails harmlessly when the directory is gone, which removed the watch already.
+                @inotify_rm_watch($this->inotify, $info['wd']);
+                unset($this->watches[$path]);
+            }
+        }
     }
 
     /** @param array{wd: int, mask: int, cookie: int, name: string} $event */

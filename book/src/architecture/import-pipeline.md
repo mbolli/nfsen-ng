@@ -17,8 +17,12 @@ at boot in `AppStartup.php`.
 2. **Ongoing inotify watch**, registered per source directory
    (`inotify_add_watch(..., IN_CREATE | IN_MOVED_TO)`) and polled every second by
    an OpenSwoole `setInterval` timer that `AppStartup::boot()` sets up
-   (`ImportDaemon::pollOnce()`). nfcapd rotates a fresh file every five minutes by
-   default; each new file:
+   (`ImportDaemon::pollOnce()`). It watches each source's day directories of
+   yesterday, today and tomorrow, by the calendar of `NFCAPD_TZ`, and drops older
+   ones. nfcapd creates the directory of a new day with its first file after
+   midnight; until then the daemon looks for it every 15 seconds and imports the
+   files that arrived before the watch. nfcapd rotates a fresh file every five
+   minutes by default; each new file:
    - is summarised with `nfdump -I` (flows, packets and bytes, per protocol) and
      written into the active datasource, and with `NFSEN_PORTS` also queried once
      per port (see [Per-port series](#per-port-series)),

@@ -205,7 +205,7 @@ final class IpLookup {
      *   instead. `country` is the full name at the latter, hence the
      *   two-letter shape check.
      * - The error branch expects `error` truthy plus a human `reason`. ipinfo.io
-     *   nests `{"error": {"title": …, "message": …}}`; ipwho.is (`success: false`)
+     *   nests `{"error": {"title": …, "message": …}}`, IP2Location.io `{"error": {"error_message": …}}`; ipwho.is (`success: false`)
      *   and ip-api.com (`status: "fail"`) report failure in a 200 response body;
      *   others signal it with the HTTP status alone.
      *
@@ -216,6 +216,17 @@ final class IpLookup {
      */
     private static function normalizeGeo(array $data, array $responseHeaders): array {
         $data = self::flattenNested($data);
+
+        // Other names for the rows the dialog labels (IP2Location.io, #191).
+        foreach (['region_name' => 'region', 'city_name' => 'city', 'zip_code' => 'postal', 'time_zone' => 'timezone', 'as' => 'org'] as $from => $to) {
+            if (isset($data[$from]) && !isset($data[$to])) {
+                $data[$to] = $data[$from];
+                unset($data[$from]);
+            }
+        }
+        if (\is_int($data['asn'] ?? null) || (\is_string($data['asn'] ?? null) && ctype_digit($data['asn']))) {
+            $data['asn'] = 'AS' . $data['asn'];
+        }
 
         if (!isset($data['country_code'])) {
             foreach (['country', 'countryCode'] as $key) {
@@ -246,7 +257,7 @@ final class IpLookup {
         if (isset($data['error']) && \is_array($data['error'])) {
             $nested = $data['error'];
             $parts = array_filter(
-                [$nested['title'] ?? null, $nested['message'] ?? null],
+                [$nested['title'] ?? null, $nested['message'] ?? $nested['error_message'] ?? null],
                 static fn ($v): bool => \is_string($v) && $v !== '',
             );
             $data['reason'] ??= $parts === [] ? 'IP lookup failed' : implode(': ', $parts);

@@ -309,6 +309,7 @@ country flag. All but ipinfo.io work without an account.
 | [freeipapi.com](https://freeipapi.com/) | `https://freeipapi.com/api/json/{ip}` | 60/minute, no key |
 | [ipinfo.io](https://ipinfo.io/) | `https://ipinfo.io/{ip}/json?token={token}` | free token; their free *Lite* plan is unlimited but country-level only |
 | [InternetData](https://internetdata.io/) | `https://api.internetdata.io/{ip}` | no key ([terms](https://internetdata.io/terms#no-key)), country-level; city and coordinates take a paid key, `?apikey={token}` |
+| [IP2Location.io](https://www.ip2location.io/) | `https://api.ip2location.io/?ip={ip}` | 1 000/day without a key, 50 000/month with a free one, `&key={token}`; both need an attribution line on your side ([pricing FAQ](https://www.ip2location.io/pricing)) |
 
 Quotas change without notice, so treat the last column as a hint about which
 service to reach for, not a guarantee. Anything else that answers with a JSON

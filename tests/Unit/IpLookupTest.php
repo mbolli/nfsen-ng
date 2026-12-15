@@ -224,6 +224,32 @@ describe('IpLookup geo response normalization', function (): void {
         ])->and($out)->not->toHaveKeys(['location', 'company', 'is_bogon', 'is_anycast']);
     });
 
+    it('maps an IP2Location.io answer onto the rows the dialog labels', function (): void {
+        // IP2Location.io's keyless answer for 8.8.8.8, December 2026.
+        $out = normalizeGeo(json_decode(<<<'JSON'
+            {"ip": "8.8.8.8", "country_code": "US", "country_name": "United States of America", "region_name": "California",
+             "city_name": "Mountain View", "latitude": 37.38605, "longitude": -122.08385, "zip_code": "94043",
+             "time_zone": "-08:00", "asn": "15169", "as": "Google LLC", "is_proxy": false,
+             "message": "Limit to 1,000 queries per day. Sign up for a Free plan at https://www.ip2location.io to get 50K queries per month."}
+            JSON, true));
+
+        expect($out)->toMatchArray([
+            'country_flag' => '🇺🇸',
+            'region' => 'California',
+            'city' => 'Mountain View',
+            'postal' => '94043',
+            'timezone' => '-08:00',
+            'asn' => 'AS15169',
+            'org' => 'Google LLC',
+        ])->and($out)->not->toHaveKeys(['region_name', 'city_name', 'zip_code', 'time_zone', 'as', 'is_proxy', 'error']);
+    });
+
+    it("reads IP2Location.io's nested error message", function (): void {
+        $out = normalizeGeo(['error' => ['error_code' => 10001, 'error_message' => 'Invalid IP address.']], ['HTTP/1.1 400 Bad Request']);
+
+        expect($out['error'])->toBeTrue()->and($out['reason'])->toBe('Invalid IP address.');
+    });
+
     test('passes an ipapi.co payload through unchanged apart from the added flag', function (): void {
         $payload = ['ip' => '1.1.1.1', 'country' => 'AU', 'country_code' => 'AU', 'city' => 'Sydney'];
 

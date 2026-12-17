@@ -60,7 +60,8 @@ jobs:
             # dispatching it *at the tag*, because a tag pushed with GITHUB_TOKEN
             # cannot trigger the `push` trigger above.
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/') }}
-            type=raw,value=edge,enable=${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+            # Also on a dispatch at master, which rebuilds edge on a newer base image.
+            type=raw,value=edge,enable=${{ github.ref == 'refs/heads/master' }}
 
       - name: Build and push
         uses: docker/build-push-action@v7

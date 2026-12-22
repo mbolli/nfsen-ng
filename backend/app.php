@@ -62,7 +62,7 @@ $viaConfig = (new ViaConfig())
     // php-via serves Starbase's patched Datastar + Rocket bundle; via_head maps 'datastar' to it.
     ->withDatastarRocket()
     ->withH2c()
-    ->withBrotli()
+    ->withBrotli(dynamicLevel: 5)
     // php-via's default, on purpose: at 0, import broadcasts parked a slow tab's SSE write and held the stop.
     // The next render replaces a dropped one; a dropped raw output or export chunk is asked for 3 times, then reported.
     ->withSseMaxQueuedBytes(1024 * 1024)

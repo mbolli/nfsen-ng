@@ -129,6 +129,8 @@ final class PartitionMerge {
             $part['known'][$key] = true;
         }
 
+        // Only entries of the types P allows were added, so $part is still a P.
+        /** @var P $part */
         return $part;
     }
 

@@ -43,9 +43,9 @@ const styles = /* css */ `
 	overscroll-behavior: contain;
 	contain: strict;
 	outline: none;
-	scroll-padding-block-start: var(--_head);
 }
-.scroller:has(.header:focus-within) { scroll-padding-block-start: 0; }
+/* !important beats the inline padding. */
+.scroller:has(.header:focus-within) { scroll-padding-block-start: 0 !important; }
 .scroller:focus-visible { outline: 2px solid var(--_focus); outline-offset: -2px; }
 .header { position: sticky; inset-block-start: 0; z-index: 1; }
 .spacer { position: relative; }
@@ -97,7 +97,7 @@ rocket('sb-virtual-scroll', {
 		<div class="scroller" part="scroller" data-ref:scroller data-on:scroll__passive="@scroll()"
 			data-on:focusin="@trackFocus()" data-on:focusout="@leaveFocus()" data-on:keydown="@keyFirst()"
 			data-attr:role="$$role" data-attr:aria-label="($$role && $$label) || false" data-attr:tabindex="$$tab"
-			data-style:--_head="$$head + 'px'">
+			data-style:scroll-padding-block-start="$$head + 'px'">
 			<div class="header" part="header" data-ref:header><slot name="header"></slot></div>
 			<div class="spacer" data-style:block-size="$$height + 'px'" data-style:--_y="$$y + 'px'"
 				data-style:--_h="$$win + 'px'" data-style:--_size="$$size + 'px'" data-style:--_cols="$$cols">

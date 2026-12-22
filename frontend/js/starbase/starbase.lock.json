@@ -1,8 +1,8 @@
 {
   "repository": "https://github.com/zweiundeins/starbase.git",
-  "commit": "522d14470a01484b509cd68161fab5c1471944cc",
-  "describe": "v0.12.1",
-  "catalog": "b4ef3bc2809e",
+  "commit": "5137d77296078234d6e82ed1305f222177c51a69",
+  "describe": "v0.13.0",
+  "catalog": "e4c4cf7eb9f3",
   "minFormat": "min2",
   "datastar": "Datastar v1.0.5 + Rocket beta.3 (patched: patches/rocket)",
   "datastarSha256": "5f98646d7d3dcce912445fd1ac38005076b9e5870ca7f06156dfe04bd2795a9a",
@@ -105,14 +105,14 @@
     },
     "virtual-scroll": {
       "tag": "sb-virtual-scroll",
-      "version": "3442f8538ddc",
+      "version": "e59920ef1a61",
       "entry": "virtual-scroll.js",
       "load": true,
       "files": {
         "README.md": "sha384-ch5KVVZzA/Gu2HsqIPEwBb18eNrQ8A/QtJIgohOEnzZYwCr1U4KMogv1BpjkvzlG",
         "manifest.json": "sha384-tC0NhbIo0fVoT0EfvQVjUWXCL8hQArpjqNVIPGNDSNjv3q3Hgs8Nkw0Iw+PtERLL",
-        "virtual-scroll.js": "sha384-R0/Ot7bPM3hCDKBAw8eKVD6jZjGBv7xa8fTa+LetAwoqfgWzPEVt79MNLjoKXSgD",
-        "virtual-scroll.ts": "sha384-R38FKiVaczaU7B46JikPPRJbGgbM+SbmXQ+eBEov16Yb8TV01R9ULOfNOJucvLBm"
+        "virtual-scroll.js": "sha384-j2hL41wkjn58tPuHyg43BGzzzdo31SmYof7BKG581OzzQF2BnC3DPJm/7V/3IuXJ",
+        "virtual-scroll.ts": "sha384-UJ9ITVMcWVo47qXIN2Adff/wQYkU9L8xVjbBNsCWFAP6JuDohDe0DYYY7ni96m28"
       }
     }
   }

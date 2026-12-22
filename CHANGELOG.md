@@ -26,7 +26,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Internal
 
-- Dependencies updated: php-via 0.15.0 with Datastar 1.0.5 (Brotli level 2 for pages and streams instead of 4: less CPU per tab, pages 7 to 10% larger), the Starbase components from v0.12.1 (the release built for that engine, which re-scopes a component once per patch instead of once per patched element), mcp/sdk 0.10, PHPStan 2.3.7, Pest 5.3.7, Rector 2.8.5, Biome 2.6.8 and the rest of the lock.
+- Dependencies updated: php-via 0.15.0 with Datastar 1.0.5, the Starbase components from v0.13.0 (the engine of v0.12.1 re-scopes a component once per patch instead of once per patched element), mcp/sdk 0.10, PHPStan 2.4.1, Pest 5.5.0, Rector 2.9.7, Biome 2.6.11 and the rest of the lock. Pages and streams are Brotli-compressed at level 5.
 
 ## [1.0.0-beta.7] - 2026-10-24
 

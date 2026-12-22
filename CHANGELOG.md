@@ -22,11 +22,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Security
 
 - **PHP 8.4.28 in the Docker images** ([#189](https://github.com/mbolli/nfsen-ng/issues/189), reported by [@fitchtravis](https://github.com/fitchtravis)). The images build on `php:8.4-cli`, which an image only picks up when it is built, so `1.0.0-beta.7` kept PHP 8.4.27; its image was rebuilt on 8.4.28, which fixes CVE-2026-129496 among others. The build always pulls the newest base image.
-- Twig 3.31.1. It fixes nine advisories: eight in Twig's sandbox, which nfsen-ng doesn't use, and a missing autoescape for a variable named like a macro import alias of another scope (CVE-2026-133771).
+- Twig 3.32.1. It fixes thirteen advisories: ten in Twig's sandbox, which nfsen-ng doesn't use, and three where output escapes less than it should: a variable named like a macro import alias of another scope (CVE-2026-133771), and blocks of `embed` tags and macros inside an `autoescape` tag (CVE-2026-156285, CVE-2026-156286), tags nfsen-ng's templates don't use.
 
 ### Internal
 
-- Dependencies updated: php-via 0.14.4 with Datastar 1.0.5, the Starbase components from v0.12.1 (the release built for that engine, which re-scopes a component once per patch instead of once per patched element), mcp/sdk 0.10, PHPStan 2.3.7, Pest 5.3.7, Rector 2.8.5, Biome 2.6.8 and the rest of the lock.
+- Dependencies updated: php-via 0.15.0 with Datastar 1.0.5 (Brotli level 2 for pages and streams instead of 4: less CPU per tab, pages 7 to 10% larger), the Starbase components from v0.12.1 (the release built for that engine, which re-scopes a component once per patch instead of once per patched element), mcp/sdk 0.10, PHPStan 2.3.7, Pest 5.3.7, Rector 2.8.5, Biome 2.6.8 and the rest of the lock.
 
 ## [1.0.0-beta.7] - 2026-10-24
 

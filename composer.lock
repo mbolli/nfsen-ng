@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0d7a2002c31c6fc1683aa4913ac875bf",
+    "content-hash": "63cd39dd6674a37989c969ac2c780c93",
     "packages": [
         {
             "name": "doctrine/deprecations",
@@ -121,16 +121,16 @@
         },
         {
             "name": "mbolli/php-via",
-            "version": "v0.14.4",
+            "version": "v0.15.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mbolli/php-via.git",
-                "reference": "0829d11b23b6394dfa6ae5570040448bca650b82"
+                "reference": "e771496a67e6dcca406f2f842a195865e930ac30"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mbolli/php-via/zipball/0829d11b23b6394dfa6ae5570040448bca650b82",
-                "reference": "0829d11b23b6394dfa6ae5570040448bca650b82",
+                "url": "https://api.github.com/repos/mbolli/php-via/zipball/e771496a67e6dcca406f2f842a195865e930ac30",
+                "reference": "e771496a67e6dcca406f2f842a195865e930ac30",
                 "shasum": ""
             },
             "require": {
@@ -177,9 +177,9 @@
             "description": "Real-time engine for building reactive web applications in PHP",
             "support": {
                 "issues": "https://github.com/mbolli/php-via/issues",
-                "source": "https://github.com/mbolli/php-via/tree/v0.14.4"
+                "source": "https://github.com/mbolli/php-via/tree/v0.15.0"
             },
-            "time": "2026-12-10T11:24:17+00:00"
+            "time": "2026-12-22T13:44:56+00:00"
         },
         {
             "name": "mcp/sdk",
@@ -276,16 +276,16 @@
         },
         {
             "name": "nyholm/psr7",
-            "version": "1.8.2",
+            "version": "1.8.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Nyholm/psr7.git",
-                "reference": "a71f2b11690f4b24d099d6b16690a90ae14fc6f3"
+                "reference": "26c1581611614447a5ff753a450390a23f3e323e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Nyholm/psr7/zipball/a71f2b11690f4b24d099d6b16690a90ae14fc6f3",
-                "reference": "a71f2b11690f4b24d099d6b16690a90ae14fc6f3",
+                "url": "https://api.github.com/repos/Nyholm/psr7/zipball/26c1581611614447a5ff753a450390a23f3e323e",
+                "reference": "26c1581611614447a5ff753a450390a23f3e323e",
                 "shasum": ""
             },
             "require": {
@@ -338,7 +338,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Nyholm/psr7/issues",
-                "source": "https://github.com/Nyholm/psr7/tree/1.8.2"
+                "source": "https://github.com/Nyholm/psr7/tree/1.8.3"
             },
             "funding": [
                 {
@@ -350,20 +350,20 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-09-09T07:06:30+00:00"
+            "time": "2026-11-26T08:19:16+00:00"
         },
         {
             "name": "openswoole/core",
-            "version": "26.11.0",
+            "version": "26.11.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/openswoole/core.git",
-                "reference": "a1a9699ac652f1e3cb80f9f43afae99709563fef"
+                "reference": "bd3f3f2f5c44a6ed65996c805dd0d764d1a70370"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/openswoole/core/zipball/a1a9699ac652f1e3cb80f9f43afae99709563fef",
-                "reference": "a1a9699ac652f1e3cb80f9f43afae99709563fef",
+                "url": "https://api.github.com/repos/openswoole/core/zipball/bd3f3f2f5c44a6ed65996c805dd0d764d1a70370",
+                "reference": "bd3f3f2f5c44a6ed65996c805dd0d764d1a70370",
                 "shasum": ""
             },
             "require": {
@@ -421,7 +421,7 @@
                 "pull-request": "https://github.com/openswoole/openswoole/pulls",
                 "source": "https://github.com/openswoole/openswoole"
             },
-            "time": "2026-11-18T11:47:02+00:00"
+            "time": "2026-11-20T14:56:20+00:00"
         },
         {
             "name": "opis/json-schema",
@@ -1843,16 +1843,16 @@
         },
         {
             "name": "twig/twig",
-            "version": "v3.31.1",
+            "version": "v3.32.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/twigphp/Twig.git",
-                "reference": "6f6ec372231b53d1d564567a78beb8844cafa132"
+                "reference": "8e37d923b298a6a82023b741ec49db46bf443689"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/twigphp/Twig/zipball/6f6ec372231b53d1d564567a78beb8844cafa132",
-                "reference": "6f6ec372231b53d1d564567a78beb8844cafa132",
+                "url": "https://api.github.com/repos/twigphp/Twig/zipball/8e37d923b298a6a82023b741ec49db46bf443689",
+                "reference": "8e37d923b298a6a82023b741ec49db46bf443689",
                 "shasum": ""
             },
             "require": {
@@ -1907,7 +1907,7 @@
             ],
             "support": {
                 "issues": "https://github.com/twigphp/Twig/issues",
-                "source": "https://github.com/twigphp/Twig/tree/v3.31.1"
+                "source": "https://github.com/twigphp/Twig/tree/v3.32.1"
             },
             "funding": [
                 {
@@ -1919,7 +1919,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T12:48:40+00:00"
+            "time": "2026-12-21T07:59:46+00:00"
         },
         {
             "name": "webmozart/assert",
